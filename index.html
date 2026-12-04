@@ -67,8 +67,51 @@ canvas:active {
 .hint {
     text-align: center;
     font-size: 12px;
-    margin: 12px 0 18px;
+    margin: 12px 0 8px;
 }
+
+/* CREATOR CREDIT */
+
+.creator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 12px;
+    color: #68756e;
+    margin: 8px 0 20px;
+}
+
+.creator a {
+    color: #52675c;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.creator a:hover {
+    color: #1877f2;
+    text-decoration: underline;
+}
+
+.facebook-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    background: #1877f2;
+    color: white;
+    border-radius: 50%;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* FRAME SELECTOR */
 
 .section-title {
     font-size: 14px;
@@ -85,17 +128,12 @@ canvas:active {
 
 .frame-option {
     position: relative;
-    padding: 10px;
     background: #f7f9f8;
-    border: 2px solid #e1e7e3;
-    border-radius: 16px;
-    cursor: pointer;
     text-align: center;
     transition: border-color 0.15s, background 0.15s;
 }
 
 .frame-option.selected {
-    border-color: #006a4e;
     background: #eaf5ef;
 }
 
@@ -112,16 +150,9 @@ canvas:active {
     display: block;
     font-size: 13px;
     font-weight: 650;
-    margin-top: 8px;
+    line-height: 1.5;
+    margin-top: 10px;
     color: #172b22;
-}
-
-.frame-description {
-    display: block;
-    font-size: 11px;
-    font-weight: 400;
-    color: #68756e;
-    margin-top: 4px;
 }
 
 .checkmark {
@@ -141,6 +172,8 @@ canvas:active {
 .frame-option.selected .checkmark {
     display: block;
 }
+
+/* BUTTONS */
 
 #photo {
     position: absolute;
@@ -222,13 +255,74 @@ button:disabled {
     margin-top: 12px;
 }
 
-footer {
+/* OPTIONAL FACEBOOK CONNECTION */
+
+.connection-panel {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid #e1e7e3;
+    border-radius: 14px;
+    background: #f8faf9;
     text-align: center;
-    margin-top: 24px;
-    font-size: 12px;
-    color: #68756e;
-    line-height: 1.7;
 }
+
+.connection-panel[hidden] {
+    display: none;
+}
+
+.success-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #e3f2e9;
+    color: #006a4e;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.connection-panel h3 {
+    font-size: 16px;
+    margin: 10px 0 5px;
+}
+
+.connection-panel p {
+    font-size: 12px;
+    margin: 5px 0 12px;
+}
+
+.connect-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #1877f2;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #d6e3f6;
+    border-radius: 10px;
+    padding: 11px 16px;
+    background: white;
+}
+
+.connect-link:hover {
+    background: #edf4ff;
+}
+
+.dismiss-button {
+    min-height: 32px;
+    padding: 8px;
+    margin-top: 8px;
+    background: transparent;
+    color: #68756e;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* IMAGE PREVIEW */
 
 #imagePreview {
     display: none;
@@ -250,6 +344,14 @@ footer {
 
 #closePreview {
     margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 12px;
+    color: #68756e;
+    line-height: 1.7;
 }
 
 @media (max-width: 480px) {
@@ -288,6 +390,29 @@ footer {
         Drag your photo to adjust its position.
     </p>
 
+    <!-- SUBTLE CREATOR CREDIT -->
+
+    <div class="creator">
+
+        <span>Created by</span>
+
+        <a
+            href="https://www.facebook.com/aminurrahmankibriaa/"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            Aminur Rahman Kibria
+
+            <span
+                class="facebook-icon"
+                aria-hidden="true">f</span>
+
+        </a>
+
+    </div>
+
+    <!-- FRAME SELECTION -->
+
     <div class="section-title">
         Choose your frame
     </div>
@@ -307,10 +432,6 @@ footer {
                 alt="Victory 2.0 frame">
 
             <span class="frame-name">
-                Frame 1
-            </span>
-
-            <span class="frame-description">
                 Victory 2.0
             </span>
 
@@ -328,17 +449,15 @@ footer {
                 src="./frame2.png"
                 alt="Bengali victory frame">
 
-            <span class="frame-name">
-                Frame 2
-            </span>
-
-            <span class="frame-description" lang="bn">
+            <span class="frame-name" lang="bn">
                 শেখের বেটি আসবে
             </span>
 
         </button>
 
     </div>
+
+    <!-- PHOTO UPLOAD -->
 
     <label class="upload" for="photo">
         Upload your photo
@@ -348,6 +467,8 @@ footer {
         id="photo"
         type="file"
         accept="image/*">
+
+    <!-- PHOTO CONTROLS -->
 
     <div class="controls">
 
@@ -409,6 +530,54 @@ footer {
         Loading frame...
     </div>
 
+    <!-- OPTIONAL POST-DOWNLOAD CONNECTION -->
+
+    <section
+        class="connection-panel"
+        id="connectionPanel"
+        hidden>
+
+        <span
+            class="success-icon"
+            aria-hidden="true">✓</span>
+
+        <h3>Your profile picture is ready!</h3>
+
+        <p id="completionMessage">
+            Your download has been requested.
+        </p>
+
+        <p>
+            Enjoyed using this tool?
+            Feel free to connect with the creator.
+        </p>
+
+        <a
+            class="connect-link"
+            href="https://www.facebook.com/aminurrahmankibriaa/"
+            target="_blank"
+            rel="noopener noreferrer">
+
+            <span
+                class="facebook-icon"
+                aria-hidden="true">f</span>
+
+            Connect on Facebook
+
+        </a>
+
+        <button
+            class="dismiss-button"
+            id="dismissConnection">
+
+            Continue editing
+
+        </button>
+
+    </section>
+
+    <!-- MANUAL IMAGE SAVING -->
+
     <section id="imagePreview">
 
         <p>
@@ -444,7 +613,6 @@ footer {
 <script>
 
 const SIZE = 1080;
-
 
 // FRAME CONFIGURATION
 
@@ -494,6 +662,15 @@ const resultImage =
 const closePreview =
     document.getElementById('closePreview');
 
+const connectionPanel =
+    document.getElementById('connectionPanel');
+
+const completionMessage =
+    document.getElementById('completionMessage');
+
+const dismissConnection =
+    document.getElementById('dismissConnection');
+
 let photo = null;
 let frame = null;
 let frameReady = false;
@@ -515,6 +692,8 @@ let revision = 0;
 let frameRequest = 0;
 let photoRequest = 0;
 
+let connectionDismissed = false;
+
 const frameCache = new Map();
 
 function getFilename() {
@@ -535,6 +714,30 @@ function updateControls() {
     share.disabled =
         !ready || !preparedFile;
 }
+
+
+// OPTIONAL FACEBOOK INVITATION
+
+function showConnectionPanel(message) {
+
+    if (connectionDismissed) return;
+
+    completionMessage.textContent = message;
+
+    connectionPanel.hidden = false;
+}
+
+function hideConnectionPanel() {
+
+    connectionPanel.hidden = true;
+}
+
+dismissConnection.addEventListener('click', function() {
+
+    connectionDismissed = true;
+
+    hideConnectionPanel();
+});
 
 
 // LOAD AND SWITCH FRAMES
@@ -687,7 +890,7 @@ function clampPosition() {
 }
 
 
-// DRAW THE FINAL IMAGE
+// DRAW PROFILE PICTURE
 
 function draw() {
 
@@ -761,7 +964,7 @@ function draw() {
 }
 
 
-// GENERATE HIGH-QUALITY JPEG
+// GENERATE JPEG
 
 function generateJPEG() {
 
@@ -809,6 +1012,7 @@ function prepareImage() {
     clearTimeout(preparing);
 
     hidePreview();
+    hideConnectionPanel();
     updateControls();
 
     if (!photo || !frameReady) return;
@@ -965,7 +1169,7 @@ canvas.addEventListener('pointercancel', stopDragging);
 canvas.addEventListener('lostpointercapture', stopDragging);
 
 
-// RESET PHOTO POSITION
+// RESET POSITION
 
 reset.addEventListener('click', function() {
 
@@ -1003,6 +1207,10 @@ share.addEventListener('click', async function() {
             status.textContent =
                 'Sharing menu completed.';
 
+            showConnectionPanel(
+                'Your sharing request has been completed.'
+            );
+
         } else {
 
             await showImagePreview();
@@ -1033,7 +1241,7 @@ save.addEventListener('click', async function() {
 
         const filename = getFilename();
 
-        const blob = await generateJPEG();
+        const blob = preparedFile || await generateJPEG();
 
         const url = URL.createObjectURL(blob);
 
@@ -1049,6 +1257,10 @@ save.addEventListener('click', async function() {
 
         status.textContent =
             'JPEG download requested.';
+
+        showConnectionPanel(
+            'Your download has been requested.'
+        );
 
         setTimeout(function() {
 
@@ -1074,7 +1286,7 @@ async function showImagePreview() {
 
     const currentRevision = revision;
 
-    const blob = await generateJPEG();
+    const blob = preparedFile || await generateJPEG();
 
     if (currentRevision !== revision) return;
 
@@ -1108,10 +1320,7 @@ openImage.addEventListener('click', async function() {
     }
 });
 
-closePreview.addEventListener(
-    'click',
-    hidePreview
-);
+closePreview.addEventListener('click', hidePreview);
 
 
 // INITIALIZE WEBSITE
