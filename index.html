@@ -74,6 +74,7 @@ canvas:active {
 button, .upload {
     display: block;
     width: 100%;
+    min-height: 48px;
     padding: 15px;
     border: none;
     border-radius: 12px;
@@ -155,7 +156,7 @@ footer {
 
 <header>
     <h1>Profile Picture Studio</h1>
-    <p>Upload, adjust and save your profile picture.</p>
+    <p>Upload, adjust and download your profile picture.</p>
 </header>
 
 <section class="editor">
@@ -207,7 +208,7 @@ footer {
             class="download"
             id="save"
             disabled>
-            Save profile picture
+            Download Profile Picture
         </button>
 
     </div>
@@ -222,6 +223,8 @@ footer {
 </section>
 
 <footer>
+    High-quality JPEG • 1080 × 1080
+    <br>
     Your photos are processed locally on your device.
     <br>
     No registration or login required.
@@ -306,6 +309,10 @@ function clampPosition() {
 function draw() {
 
     ctx.clearRect(0, 0, SIZE, SIZE);
+
+    // White background for JPEG export.
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, SIZE, SIZE);
 
     ctx.save();
 
@@ -488,6 +495,8 @@ save.addEventListener('click', function() {
 
     draw();
 
+    status.textContent = 'Preparing your JPEG...';
+
     canvas.toBlob(function(blob) {
 
         if (!blob) {
@@ -503,19 +512,20 @@ save.addEventListener('click', function() {
         const link = document.createElement('a');
 
         link.href = url;
-        link.download = 'profile-picture.png';
+        link.download = 'profile-picture.jpg';
 
         document.body.appendChild(link);
         link.click();
         link.remove();
 
-        status.textContent = 'Your image is ready to save.';
+        status.textContent =
+            'Your profile picture is ready to save.';
 
         setTimeout(function() {
             URL.revokeObjectURL(url);
         }, 30000);
 
-    }, 'image/png');
+    }, 'image/jpeg', 0.98);
 });
 
 draw();
