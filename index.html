@@ -29,7 +29,7 @@ main {
 
 header {
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
 }
 
 h1 {
@@ -67,18 +67,94 @@ canvas:active {
 .hint {
     text-align: center;
     font-size: 12px;
-    margin: 12px 0 20px;
+    margin: 12px 0 18px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 12px;
+}
+
+.frame-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.frame-option {
+    position: relative;
+    padding: 10px;
+    background: #f7f9f8;
+    border: 2px solid #e1e7e3;
+    border-radius: 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.frame-option.selected {
+    border-color: #006a4e;
+    background: #eaf5ef;
+}
+
+.frame-option img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #e4eae6;
+}
+
+.frame-name {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    margin-top: 8px;
+    color: #172b22;
+}
+
+.frame-description {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: #68756e;
+    margin-top: 4px;
+}
+
+.checkmark {
+    display: none;
+    position: absolute;
+    right: 7px;
+    top: 7px;
+    width: 22px;
+    height: 22px;
+    line-height: 22px;
+    border-radius: 50%;
+    background: #006a4e;
+    color: white;
+    font-size: 13px;
+}
+
+.frame-option.selected .checkmark {
+    display: block;
 }
 
 #photo {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
 }
 
 button, .upload {
     display: block;
     width: 100%;
     min-height: 48px;
-    padding: 15px;
+    padding: 14px;
     border: none;
     border-radius: 12px;
     font-size: 15px;
@@ -86,6 +162,16 @@ button, .upload {
     text-align: center;
     cursor: pointer;
     font-family: inherit;
+}
+
+button.frame-option {
+    border: 2px solid #e1e7e3;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+button.frame-option.selected {
+    border-color: #006a4e;
 }
 
 .upload, .primary {
@@ -162,6 +248,10 @@ footer {
     font-size: 13px;
 }
 
+#closePreview {
+    margin-top: 12px;
+}
+
 @media (max-width: 480px) {
 
     main {
@@ -182,7 +272,7 @@ footer {
 
 <header>
     <h1>Profile Picture Studio</h1>
-    <p>Upload, adjust and save your profile picture.</p>
+    <p>Choose your frame, upload and save your photo.</p>
 </header>
 
 <section class="editor">
@@ -198,6 +288,58 @@ footer {
         Drag your photo to adjust its position.
     </p>
 
+    <div class="section-title">
+        Choose your frame
+    </div>
+
+    <div class="frame-selector">
+
+        <button
+            type="button"
+            class="frame-option selected"
+            data-frame="0"
+            aria-pressed="true">
+
+            <span class="checkmark">✓</span>
+
+            <img
+                src="./frame.png"
+                alt="Victory 2.0 frame">
+
+            <span class="frame-name">
+                Frame 1
+            </span>
+
+            <span class="frame-description">
+                Victory 2.0
+            </span>
+
+        </button>
+
+        <button
+            type="button"
+            class="frame-option"
+            data-frame="1"
+            aria-pressed="false">
+
+            <span class="checkmark">✓</span>
+
+            <img
+                src="./frame2.png"
+                alt="Bengali victory frame">
+
+            <span class="frame-name">
+                Frame 2
+            </span>
+
+            <span class="frame-description" lang="bn">
+                শেখের বেটি আসবে
+            </span>
+
+        </button>
+
+    </div>
+
     <label class="upload" for="photo">
         Upload your photo
     </label>
@@ -210,8 +352,15 @@ footer {
     <div class="controls">
 
         <div class="zoom-label">
-            <label for="zoom">Adjust zoom</label>
-            <span id="zoomValue">100%</span>
+
+            <label for="zoom">
+                Adjust zoom
+            </label>
+
+            <span id="zoomValue">
+                100%
+            </span>
+
         </div>
 
         <input
@@ -296,8 +445,31 @@ footer {
 
 const SIZE = 1080;
 
-const FILENAME =
-    'Sheikh_Hasina-Victory2.0_AbyRKibria.jpg';
+
+// FRAME CONFIGURATION
+
+const frames = [
+
+    {
+        src: './frame.png',
+        name: 'Victory 2.0',
+        filename:
+            'Sheikh_Hasina-Victory2.0_by_ARKibria.jpg'
+    },
+
+    {
+        src: './frame2.png',
+        name: 'শেখের বেটি আসবে',
+        filename:
+            'Shekher_Beti_Asbe_by_ARKibria.jpg'
+    }
+
+];
+
+let selectedFrame = 0;
+
+const frameButtons =
+    document.querySelectorAll('.frame-option');
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -323,21 +495,32 @@ const closePreview =
     document.getElementById('closePreview');
 
 let photo = null;
+let frame = null;
 let frameReady = false;
 
 let offsetX = 0;
 let offsetY = 0;
 
 let dragging = false;
+let activePointer = null;
+
 let lastX = 0;
 let lastY = 0;
 
 let previewURL = null;
 let preparedFile = null;
 let preparing = null;
-let revision = 0;
 
-const frame = new Image();
+let revision = 0;
+let frameRequest = 0;
+let photoRequest = 0;
+
+const frameCache = new Map();
+
+function getFilename() {
+
+    return frames[selectedFrame].filename;
+}
 
 function updateControls() {
 
@@ -348,8 +531,118 @@ function updateControls() {
 
     save.disabled = !ready;
     openImage.disabled = !ready;
-    share.disabled = !ready || !preparedFile;
+
+    share.disabled =
+        !ready || !preparedFile;
 }
+
+
+// LOAD AND SWITCH FRAMES
+
+function loadFrame(index) {
+
+    if (frameCache.has(index)) {
+
+        return frameCache.get(index);
+    }
+
+    const promise = new Promise((resolve, reject) => {
+
+        const image = new Image();
+
+        image.onload = () => resolve(image);
+
+        image.onerror = () => {
+
+            reject(
+                new Error('Frame could not load')
+            );
+        };
+
+        image.src = frames[index].src;
+    });
+
+    frameCache.set(index, promise);
+
+    promise.catch(() => {
+
+        frameCache.delete(index);
+    });
+
+    return promise;
+}
+
+async function selectFrame(index) {
+
+    if (!frames[index]) return;
+
+    const request = ++frameRequest;
+
+    selectedFrame = index;
+
+    frameReady = false;
+    frame = null;
+
+    frameButtons.forEach(button => {
+
+        const active =
+            Number(button.dataset.frame) === index;
+
+        button.classList.toggle(
+            'selected',
+            active
+        );
+
+        button.setAttribute(
+            'aria-pressed',
+            String(active)
+        );
+    });
+
+    status.textContent = 'Loading frame...';
+
+    refreshImage();
+
+    try {
+
+        const image = await loadFrame(index);
+
+        if (request !== frameRequest) return;
+
+        frame = image;
+        frameReady = true;
+
+        status.textContent = photo
+            ? 'Your photo is ready.'
+            : 'Upload your photo to get started.';
+
+        refreshImage();
+
+    } catch (error) {
+
+        if (request !== frameRequest) return;
+
+        frameReady = false;
+
+        status.textContent =
+            'Frame could not load. Tap the frame to retry.';
+
+        updateControls();
+    }
+}
+
+frameButtons.forEach(button => {
+
+    button.addEventListener('click', function() {
+
+        selectFrame(
+            Number(button.dataset.frame)
+        );
+    });
+});
+
+
+// PHOTO POSITION AND ZOOM
 
 function getDimensions() {
 
@@ -392,6 +685,9 @@ function clampPosition() {
         Math.min(maxY, offsetY)
     );
 }
+
+
+// DRAW THE FINAL IMAGE
 
 function draw() {
 
@@ -452,7 +748,7 @@ function draw() {
         ctx.fill();
     }
 
-    if (frameReady) {
+    if (frameReady && frame) {
 
         ctx.drawImage(
             frame,
@@ -463,6 +759,9 @@ function draw() {
 
     ctx.restore();
 }
+
+
+// GENERATE HIGH-QUALITY JPEG
 
 function generateJPEG() {
 
@@ -488,11 +787,13 @@ function generateJPEG() {
 function hidePreview() {
 
     imagePreview.style.display = 'none';
+
     resultImage.removeAttribute('src');
 
     if (previewURL) {
 
         URL.revokeObjectURL(previewURL);
+
         previewURL = null;
     }
 }
@@ -516,13 +817,15 @@ function prepareImage() {
 
         try {
 
+            const filename = getFilename();
+
             const blob = await generateJPEG();
 
             if (currentRevision !== revision) return;
 
             preparedFile = new File(
                 [blob],
-                FILENAME,
+                filename,
                 { type: 'image/jpeg' }
             );
 
@@ -545,24 +848,8 @@ function refreshImage() {
     prepareImage();
 }
 
-frame.onload = function() {
 
-    frameReady = true;
-
-    status.textContent = '';
-
-    refreshImage();
-};
-
-frame.onerror = function() {
-
-    frameReady = false;
-
-    status.textContent =
-        'Frame could not load. Please refresh the page.';
-
-    updateControls();
-};
+// UPLOAD PHOTO
 
 photoInput.addEventListener('change', function(event) {
 
@@ -570,12 +857,19 @@ photoInput.addEventListener('change', function(event) {
 
     if (!file) return;
 
+    const request = ++photoRequest;
+
     const url = URL.createObjectURL(file);
+
     const image = new Image();
 
     status.textContent = 'Opening photo...';
 
     image.onload = function() {
+
+        URL.revokeObjectURL(url);
+
+        if (request !== photoRequest) return;
 
         photo = image;
 
@@ -583,9 +877,8 @@ photoInput.addEventListener('change', function(event) {
         offsetY = 0;
 
         zoom.value = 1;
-        zoomValue.textContent = '100%';
 
-        URL.revokeObjectURL(url);
+        zoomValue.textContent = '100%';
 
         status.textContent = frameReady
             ? 'Your photo is ready.'
@@ -598,6 +891,8 @@ photoInput.addEventListener('change', function(event) {
 
         URL.revokeObjectURL(url);
 
+        if (request !== photoRequest) return;
+
         status.textContent =
             'Unable to open photo. Try JPG or PNG.';
     };
@@ -607,6 +902,9 @@ photoInput.addEventListener('change', function(event) {
     photoInput.value = '';
 });
 
+
+// ZOOM
+
 zoom.addEventListener('input', function() {
 
     zoomValue.textContent =
@@ -615,11 +913,16 @@ zoom.addEventListener('input', function() {
     refreshImage();
 });
 
+
+// DRAG PHOTO
+
 canvas.addEventListener('pointerdown', function(event) {
 
     if (!photo || dragging) return;
 
     dragging = true;
+
+    activePointer = event.pointerId;
 
     lastX = event.clientX;
     lastY = event.clientY;
@@ -629,12 +932,19 @@ canvas.addEventListener('pointerdown', function(event) {
 
 canvas.addEventListener('pointermove', function(event) {
 
-    if (!dragging || !photo) return;
+    if (
+        !dragging ||
+        !photo ||
+        event.pointerId !== activePointer
+    ) return;
 
     const ratio = SIZE / canvas.clientWidth;
 
-    offsetX += (event.clientX - lastX) * ratio;
-    offsetY += (event.clientY - lastY) * ratio;
+    offsetX +=
+        (event.clientX - lastX) * ratio;
+
+    offsetY +=
+        (event.clientY - lastY) * ratio;
 
     lastX = event.clientX;
     lastY = event.clientY;
@@ -642,14 +952,20 @@ canvas.addEventListener('pointermove', function(event) {
     refreshImage();
 });
 
-function stopDragging() {
+function stopDragging(event) {
+
+    if (event.pointerId !== activePointer) return;
 
     dragging = false;
+    activePointer = null;
 }
 
 canvas.addEventListener('pointerup', stopDragging);
 canvas.addEventListener('pointercancel', stopDragging);
 canvas.addEventListener('lostpointercapture', stopDragging);
+
+
+// RESET PHOTO POSITION
 
 reset.addEventListener('click', function() {
 
@@ -657,13 +973,14 @@ reset.addEventListener('click', function() {
     offsetY = 0;
 
     zoom.value = 1;
+
     zoomValue.textContent = '100%';
 
     refreshImage();
 });
 
 
-// OPTION 1: NATIVE PHOTO SAVING AND SHARING
+// OPTION 1: SAVE TO PHOTOS / SHARE
 
 share.addEventListener('click', async function() {
 
@@ -714,6 +1031,8 @@ save.addEventListener('click', async function() {
 
         draw();
 
+        const filename = getFilename();
+
         const blob = await generateJPEG();
 
         const url = URL.createObjectURL(blob);
@@ -721,7 +1040,7 @@ save.addEventListener('click', async function() {
         const link = document.createElement('a');
 
         link.href = url;
-        link.download = FILENAME;
+        link.download = filename;
 
         document.body.appendChild(link);
 
@@ -745,7 +1064,7 @@ save.addEventListener('click', async function() {
 });
 
 
-// OPTION 3: OPEN IMAGE FOR MANUAL SAVING
+// OPTION 3: OPEN IMAGE
 
 async function showImagePreview() {
 
@@ -789,15 +1108,19 @@ openImage.addEventListener('click', async function() {
     }
 });
 
-closePreview.addEventListener('click', hidePreview);
+closePreview.addEventListener(
+    'click',
+    hidePreview
+);
 
 
-// INITIALIZE
+// INITIALIZE WEBSITE
 
 draw();
+
 updateControls();
 
-frame.src = './frame.png';
+selectFrame(0);
 
 </script>
 
