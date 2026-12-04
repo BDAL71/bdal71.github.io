@@ -1,1 +1,214 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Picture Studio</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f2f5f3;
+  color: #172b22;
+}
+main {
+  max-width: 480px;
+  margin: auto;
+  padding: 24px 16px;
+}
+h1 { text-align: center; font-size: 26px; }
+p { text-align: center; color: #66736b; }
+.editor {
+  background: white;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 4px 24px #0000000d;
+}
+canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  background: #e5e7eb;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+}
+label { display: block; margin: 16px 0 8px; }
+input[type="range"] { width: 100%; accent-color: #006a4e; }
+input[type="file"] { width: 100%; }
+button {
+  width: 100%;
+  border: 0;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #006a4e;
+  color: white;
+}
+.secondary {
+  background: #edf3ef;
+  color: #006a4e;
+}
+footer {
+  font-size: 12px;
+  text-align: center;
+  margin-top: 24px;
+  color: #66736b;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Profile Picture Studio</h1>
+<p>Create your own framed profile picture.</p>
+
+<div class="editor">
+<canvas id="canvas" width="1080" height="1080"></canvas>
+
+<label for="photo">Upload your photo</label>
+<input id="photo" type="file" accept="image/*">
+
+<label for="frame">Upload transparent frame</label>
+<input id="frame" type="file" accept="image/png">
+
+<label for="zoom">Adjust zoom</label>
+<input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+
+<button class="secondary" id="reset">Reset position</button>
+<button id="save">Save profile picture</button>
+</div>
+
+<footer>
+Your photos are processed locally on your device.
+</footer>
+</main>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const zoom = document.getElementById('zoom');
+
+let photo = null;
+let frame = null;
+let x = 0, y = 0;
+let dragging = false;
+let lastX = 0, lastY = 0;
+
+function draw() {
+  ctx.clearRect(0, 0, 1080, 1080);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(540, 540, 540, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.fillStyle = '#e5e7eb';
+  ctx.fillRect(0, 0, 1080, 1080);
+
+  if (photo) {
+    const scale = Math.max(
+      1080 / photo.width,
+      1080 / photo.height
+    ) * Number(zoom.value);
+
+    const w = photo.width * scale;
+    const h = photo.height * scale;
+
+    ctx.drawImage(
+      photo,
+      (1080 - w) / 2 + x,
+      (1080 - h) / 2 + y,
+      w, h
+    );
+  }
+
+  if (frame) {
+    ctx.drawImage(frame, 0, 0, 1080, 1080);
+  }
+
+  ctx.restore();
+}
+
+function loadImage(file, callback) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    callback(img);
+    URL.revokeObjectURL(url);
+    draw();
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    alert('Unable to open this image.');
+  };
+  img.src = url;
+}
+
+document.getElementById('photo').onchange = e => {
+  loadImage(e.target.files[0], img => {
+    photo = img;
+    x = y = 0;
+    zoom.value = 1;
+  });
+};
+
+document.getElementById('frame').onchange = e => {
+  loadImage(e.target.files[0], img => {
+    frame = img;
+  });
+};
+
+zoom.oninput = draw;
+
+canvas.onpointerdown = e => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+};
+
+canvas.onpointermove = e => {
+  if (!dragging) return;
+  const ratio = 1080 / canvas.clientWidth;
+  x += (e.clientX - lastX) * ratio;
+  y += (e.clientY - lastY) * ratio;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  draw();
+};
+
+canvas.onpointerup = () => dragging = false;
+canvas.onpointercancel = () => dragging = false;
+
+document.getElementById('reset').onclick = () => {
+  x = y = 0;
+  zoom.value = 1;
+  draw();
+};
+
+document.getElementById('save').onclick = () => {
+  if (!photo) {
+    alert('Please upload your photo first.');
+    return;
+  }
+
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'profile-picture.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
+};
+
+draw();
+</script>
+</body>
+</html>
