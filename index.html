@@ -4,9 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#006a4e">
+
 <title>Profile Picture Studio</title>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -85,7 +88,7 @@ button, .upload {
     font-family: inherit;
 }
 
-.upload {
+.upload, .primary {
     background: #006a4e;
     color: white;
 }
@@ -109,12 +112,15 @@ input[type="range"] {
 .secondary {
     background: #edf3ef;
     color: #006a4e;
-    margin-top: 16px;
 }
 
-.download {
-    background: #006a4e;
-    color: white;
+.outline {
+    background: white;
+    color: #006a4e;
+    border: 1px solid #cbd9d0;
+}
+
+.controls button {
     margin-top: 12px;
 }
 
@@ -138,7 +144,26 @@ footer {
     line-height: 1.7;
 }
 
+#imagePreview {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+}
+
+#imagePreview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    -webkit-touch-callout: default;
+}
+
+#imagePreview p {
+    font-size: 13px;
+}
+
 @media (max-width: 480px) {
+
     main {
         padding: 18px 12px;
     }
@@ -147,6 +172,7 @@ footer {
         padding: 16px;
     }
 }
+
 </style>
 </head>
 
@@ -156,7 +182,7 @@ footer {
 
 <header>
     <h1>Profile Picture Studio</h1>
-    <p>Upload, adjust and download your profile picture.</p>
+    <p>Upload, adjust and save your profile picture.</p>
 </header>
 
 <section class="editor">
@@ -205,10 +231,24 @@ footer {
         </button>
 
         <button
-            class="download"
+            class="primary"
+            id="share"
+            disabled>
+            Save to Photos / Share
+        </button>
+
+        <button
+            class="secondary"
             id="save"
             disabled>
-            Download Profile Picture
+            Download JPEG
+        </button>
+
+        <button
+            class="outline"
+            id="openImage"
+            disabled>
+            Open Image
         </button>
 
     </div>
@@ -220,10 +260,30 @@ footer {
         Loading frame...
     </div>
 
+    <section id="imagePreview">
+
+        <p>
+            Press and hold the image below,
+            then choose Save Image or Save to Photos.
+            On desktop, right-click to save.
+        </p>
+
+        <img
+            id="resultImage"
+            alt="Your generated profile picture">
+
+        <button
+            class="secondary"
+            id="closePreview">
+            Close Preview
+        </button>
+
+    </section>
+
 </section>
 
 <footer>
-    High-quality JPEG • 1080 × 1080
+    High-quality JPEG · 1080 × 1080
     <br>
     Your photos are processed locally on your device.
     <br>
@@ -236,15 +296,31 @@ footer {
 
 const SIZE = 1080;
 
+const FILENAME =
+    'Sheikh_Hasina-Victory2.0_AbyRKibria.jpg';
+
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
 const photoInput = document.getElementById('photo');
 const zoom = document.getElementById('zoom');
 const zoomValue = document.getElementById('zoomValue');
+
 const reset = document.getElementById('reset');
 const save = document.getElementById('save');
+const share = document.getElementById('share');
+const openImage = document.getElementById('openImage');
+
 const status = document.getElementById('status');
+
+const imagePreview =
+    document.getElementById('imagePreview');
+
+const resultImage =
+    document.getElementById('resultImage');
+
+const closePreview =
+    document.getElementById('closePreview');
 
 let photo = null;
 let frameReady = false;
@@ -256,12 +332,23 @@ let dragging = false;
 let lastX = 0;
 let lastY = 0;
 
+let previewURL = null;
+let preparedFile = null;
+let preparing = null;
+let revision = 0;
+
 const frame = new Image();
 
 function updateControls() {
+
+    const ready = Boolean(photo && frameReady);
+
     zoom.disabled = !photo;
     reset.disabled = !photo;
-    save.disabled = !photo || !frameReady;
+
+    save.disabled = !ready;
+    openImage.disabled = !ready;
+    share.disabled = !ready || !preparedFile;
 }
 
 function getDimensions() {
@@ -310,7 +397,6 @@ function draw() {
 
     ctx.clearRect(0, 0, SIZE, SIZE);
 
-    // White background for JPEG export.
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, SIZE, SIZE);
 
@@ -357,18 +443,106 @@ function draw() {
         ctx.fill();
 
         ctx.beginPath();
+
         ctx.ellipse(
             540, 680, 230, 180,
             0, 0, Math.PI * 2
         );
+
         ctx.fill();
     }
 
     if (frameReady) {
-        ctx.drawImage(frame, 0, 0, SIZE, SIZE);
+
+        ctx.drawImage(
+            frame,
+            0, 0,
+            SIZE, SIZE
+        );
     }
 
     ctx.restore();
+}
+
+function generateJPEG() {
+
+    return new Promise((resolve, reject) => {
+
+        canvas.toBlob(blob => {
+
+            if (!blob) {
+
+                reject(
+                    new Error('Image generation failed')
+                );
+
+                return;
+            }
+
+            resolve(blob);
+
+        }, 'image/jpeg', 0.98);
+    });
+}
+
+function hidePreview() {
+
+    imagePreview.style.display = 'none';
+    resultImage.removeAttribute('src');
+
+    if (previewURL) {
+
+        URL.revokeObjectURL(previewURL);
+        previewURL = null;
+    }
+}
+
+function prepareImage() {
+
+    revision++;
+
+    const currentRevision = revision;
+
+    preparedFile = null;
+
+    clearTimeout(preparing);
+
+    hidePreview();
+    updateControls();
+
+    if (!photo || !frameReady) return;
+
+    preparing = setTimeout(async () => {
+
+        try {
+
+            const blob = await generateJPEG();
+
+            if (currentRevision !== revision) return;
+
+            preparedFile = new File(
+                [blob],
+                FILENAME,
+                { type: 'image/jpeg' }
+            );
+
+            updateControls();
+
+        } catch (error) {
+
+            if (currentRevision !== revision) return;
+
+            status.textContent =
+                'Unable to prepare sharing. Try Download JPEG.';
+        }
+
+    }, 180);
+}
+
+function refreshImage() {
+
+    draw();
+    prepareImage();
 }
 
 frame.onload = function() {
@@ -377,8 +551,7 @@ frame.onload = function() {
 
     status.textContent = '';
 
-    updateControls();
-    draw();
+    refreshImage();
 };
 
 frame.onerror = function() {
@@ -418,8 +591,7 @@ photoInput.addEventListener('change', function(event) {
             ? 'Your photo is ready.'
             : 'Waiting for frame...';
 
-        updateControls();
-        draw();
+        refreshImage();
     };
 
     image.onerror = function() {
@@ -440,12 +612,12 @@ zoom.addEventListener('input', function() {
     zoomValue.textContent =
         Math.round(Number(zoom.value) * 100) + '%';
 
-    draw();
+    refreshImage();
 });
 
 canvas.addEventListener('pointerdown', function(event) {
 
-    if (!photo) return;
+    if (!photo || dragging) return;
 
     dragging = true;
 
@@ -467,10 +639,11 @@ canvas.addEventListener('pointermove', function(event) {
     lastX = event.clientX;
     lastY = event.clientY;
 
-    draw();
+    refreshImage();
 });
 
 function stopDragging() {
+
     dragging = false;
 }
 
@@ -486,47 +659,140 @@ reset.addEventListener('click', function() {
     zoom.value = 1;
     zoomValue.textContent = '100%';
 
-    draw();
+    refreshImage();
 });
 
-save.addEventListener('click', function() {
+
+// OPTION 1: NATIVE PHOTO SAVING AND SHARING
+
+share.addEventListener('click', async function() {
+
+    if (!photo || !frameReady || !preparedFile) return;
+
+    try {
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({
+                files: [preparedFile]
+            })
+        ) {
+
+            await navigator.share({
+                files: [preparedFile]
+            });
+
+            status.textContent =
+                'Sharing menu completed.';
+
+        } else {
+
+            await showImagePreview();
+
+            status.textContent =
+                'Press and hold the image to save it.';
+        }
+
+    } catch (error) {
+
+        if (error.name === 'AbortError') return;
+
+        status.textContent =
+            'Sharing unavailable. Use Open Image or Download JPEG.';
+    }
+});
+
+
+// OPTION 2: DOWNLOAD JPEG
+
+save.addEventListener('click', async function() {
 
     if (!photo || !frameReady) return;
 
-    draw();
+    try {
 
-    status.textContent = 'Preparing your JPEG...';
+        draw();
 
-    canvas.toBlob(function(blob) {
-
-        if (!blob) {
-
-            status.textContent =
-                'Unable to save image. Please try again.';
-
-            return;
-        }
+        const blob = await generateJPEG();
 
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement('a');
 
         link.href = url;
-        link.download = 'Sheikh_Hasina-Victory2O_byARKibria.jpg';
+        link.download = FILENAME;
 
         document.body.appendChild(link);
+
         link.click();
         link.remove();
 
         status.textContent =
-            'Your profile picture is ready to save.';
+            'JPEG download requested.';
 
         setTimeout(function() {
+
             URL.revokeObjectURL(url);
+
         }, 30000);
 
-    }, 'image/jpeg', 0.98);
+    } catch (error) {
+
+        status.textContent =
+            'Download failed. Please try Open Image.';
+    }
 });
+
+
+// OPTION 3: OPEN IMAGE FOR MANUAL SAVING
+
+async function showImagePreview() {
+
+    if (!photo || !frameReady) return;
+
+    draw();
+
+    const currentRevision = revision;
+
+    const blob = await generateJPEG();
+
+    if (currentRevision !== revision) return;
+
+    hidePreview();
+
+    previewURL = URL.createObjectURL(blob);
+
+    resultImage.src = previewURL;
+
+    imagePreview.style.display = 'block';
+
+    imagePreview.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+openImage.addEventListener('click', async function() {
+
+    try {
+
+        await showImagePreview();
+
+        status.textContent =
+            'Press and hold or right-click the image to save.';
+
+    } catch (error) {
+
+        status.textContent =
+            'Unable to open image. Try Download JPEG.';
+    }
+});
+
+closePreview.addEventListener('click', hidePreview);
+
+
+// INITIALIZE
 
 draw();
 updateControls();
