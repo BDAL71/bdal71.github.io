@@ -3,10 +3,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#006a4e">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
 
-<title>Profile Picture Studio</title>
+<title>Profile Studio</title>
 
 <style>
 
@@ -16,371 +16,406 @@
 
 body {
     margin: 0;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #f2f5f3;
+    background: #f2f2f7;
     color: #172b22;
+    font: 15px system-ui, -apple-system, sans-serif;
+}
+
+button, a, input {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 12px;
+    min-height: 44px;
+    color: #006a4e;
+    background: #eef2ef;
+    font-weight: 600;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+a {
+    color: #006a4e;
+    text-decoration: none;
 }
 
 main {
-    max-width: 460px;
+    max-width: 480px;
     margin: auto;
-    padding: 24px 16px;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
 }
 
+/* APP HEADER */
+
 header {
-    text-align: center;
-    margin-bottom: 20px;
+    padding: 12px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 h1 {
-    font-size: 26px;
-    margin: 0 0 8px;
+    font-size: 21px;
+    margin: 0;
+    letter-spacing: -.6px;
 }
 
-p {
-    font-size: 14px;
-    color: #68756e;
-    line-height: 1.6;
+small {
+    color: #66746d;
+    font-size: 12px;
 }
 
-.editor {
-    background: white;
-    padding: 20px;
-    border-radius: 24px;
-    box-shadow: 0 4px 24px #0000000d;
+header button {
+    width: 44px;
+    background: transparent;
+    font-size: 20px;
+}
+
+.content {
+    padding: 8px 14px 16px;
+    flex: 1;
+}
+
+/* PHOTO PREVIEW */
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
 }
 
 canvas {
     display: block;
-    width: 100%;
+    width: min(100%, 340px, 42dvh);
+    height: auto;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: #e9eeeb;
     touch-action: none;
-    cursor: grab;
-}
-
-canvas:active {
-    cursor: grabbing;
-}
-
-.hint {
-    text-align: center;
-    font-size: 12px;
-    margin: 12px 0 8px;
+    background: #e9eeeb;
 }
 
 /* CREATOR CREDIT */
 
 .creator {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px;
     font-size: 12px;
     color: #68756e;
-    margin: 8px 0 20px;
+    text-align: center;
 }
 
 .creator a {
-    color: #52675c;
-    font-weight: 600;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    font-weight: 650;
 }
 
-.creator a:hover {
-    color: #1877f2;
-    text-decoration: underline;
-}
-
-.facebook-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 15px;
-    height: 15px;
+.fb {
+    display: inline-grid;
+    place-items: center;
     background: #1877f2;
     color: white;
     border-radius: 50%;
-    font-family: Arial, sans-serif;
-    font-size: 13px;
-    font-weight: bold;
+    width: 15px;
+    height: 15px;
+    font: bold 13px Arial;
 }
 
-/* THREE FRAME SELECTOR */
+/* GROUPED APP SECTIONS */
 
-.section-title {
-    font-size: 14px;
+.group {
+    background: white;
+    border-radius: 16px;
+    padding: 12px;
+    margin-top: 12px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-weight: 650;
-    margin-bottom: 12px;
+    font-size: 13px;
+    margin-bottom: 9px;
 }
 
-.frame-selector {
+/* FRAME SELECTION */
+
+.frames {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 20px;
+    gap: 7px;
 }
 
-.frame-option {
+.frame {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 6px;
     min-width: 0;
-    background: #f7f9f8;
-    text-align: center;
-    transition: border-color 0.15s, background 0.15s;
+    background: #f5f5f7;
+    border: 2px solid transparent;
+    color: #172b22;
+    font-size: 11px;
+    line-height: 1.35;
 }
 
-.frame-option.selected {
-    background: #eaf5ef;
-}
-
-.frame-option img {
-    display: block;
+.frame img {
     width: 100%;
+    max-width: 95px;
     aspect-ratio: 1;
     object-fit: contain;
-    border-radius: 50%;
-    background: #e4eae6;
 }
 
-.frame-name {
-    display: block;
-    font-size: 11px;
-    font-weight: 650;
-    line-height: 1.5;
-    margin-top: 8px;
-    min-height: 34px;
-    color: #172b22;
-    overflow-wrap: anywhere;
+.frame[aria-pressed=true] {
+    border-color: #006a4e;
+    background: #e8f3ed;
 }
 
-.checkmark {
-    display: none;
+.frame[aria-pressed=true]:after {
+    content: '✓';
     position: absolute;
     right: 4px;
     top: 4px;
-    width: 19px;
-    height: 19px;
-    line-height: 19px;
-    border-radius: 50%;
     background: #006a4e;
     color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+}
+
+.frame span {
+    min-height: 29px;
+}
+
+/* ZOOM CONTROLS */
+
+.zoom {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.zoom input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #006a4e;
+    height: 44px;
+}
+
+.zoom output {
+    font-size: 12px;
+    min-width: 40px;
+    text-align: right;
+}
+
+/* EDITING TOOLBAR */
+
+.tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.tools button {
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    font-size: 12px;
+    gap: 2px;
+}
+
+.tools b {
+    font-size: 20px;
+    font-weight: 400;
+}
+
+/* STICKY BOTTOM ACTION */
+
+.dock {
+    position: sticky;
+    bottom: 0;
+    background: #f2f2f7f5;
+    backdrop-filter: blur(14px);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid #dce2de;
+    z-index: 2;
+}
+
+.primary {
+    background: #006a4e;
+    color: white;
+    width: 100%;
+    min-height: 48px;
+}
+
+.privacy {
+    text-align: center;
+    margin-top: 7px;
     font-size: 11px;
+    color: #68756e;
 }
 
-.frame-option.selected .checkmark {
+.status {
+    text-align: center;
+    font-size: 12px;
+    color: #52675c;
+    margin: 7px 0 0;
+}
+
+/* NATIVE STYLE BOTTOM SHEETS */
+
+.sheet {
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    width: min(100%, 480px);
+    max-width: none;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    background: #f2f2f7;
+    color: #172b22;
+    overflow: auto;
+}
+
+.sheet::backdrop {
+    background: #0006;
+}
+
+.handle {
+    width: 34px;
+    height: 4px;
+    background: #b9b9bf;
+    border-radius: 5px;
+    margin: 0 auto 14px;
+}
+
+.sheet h2 {
+    font-size: 21px;
+    margin: 0 0 5px;
+}
+
+.options {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+.options button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    background: white;
+    border-radius: 0;
+    padding: 12px;
+    color: #172b22;
+    border-bottom: 1px solid #eee;
+}
+
+.options button:last-child {
+    border: 0;
+}
+
+.options strong {
     display: block;
+    font-size: 15px;
 }
 
-/* BUTTONS */
+.options small {
+    display: block;
+    font-weight: 400;
+}
+
+.options i {
+    font-style: normal;
+    font-size: 22px;
+    color: #006a4e;
+}
+
+.cancel {
+    width: 100%;
+    background: white;
+}
+
+/* OPTIONAL FACEBOOK CONNECTION */
+
+.connection {
+    text-align: center;
+}
+
+.connection p {
+    margin: 5px 0 10px;
+    font-size: 13px;
+    color: #68756e;
+}
+
+.connection a {
+    display: inline-block;
+    padding: 12px;
+    color: #1877f2;
+    font-weight: 600;
+}
+
+.connection button {
+    background: transparent;
+    font-size: 12px;
+}
+
+/* GENERATED IMAGE */
+
+.result {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+    margin: 12px 0;
+}
 
 #photo {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
-    overflow: hidden;
+    pointer-events: none;
 }
 
-button, .upload {
-    display: block;
-    width: 100%;
-    min-height: 48px;
-    padding: 14px;
-    border: none;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: center;
-    cursor: pointer;
-    font-family: inherit;
+/* SMALL SCREEN OPTIMIZATION */
+
+@media (max-height: 650px) {
+
+    canvas {
+        width: min(100%, 270px, 36dvh);
+    }
+
 }
 
-button.frame-option {
-    border: 2px solid #e1e7e3;
-    border-radius: 13px;
-    padding: 7px;
-}
+/* DESKTOP OPTIMIZATION */
 
-button.frame-option.selected {
-    border-color: #006a4e;
-}
-
-.upload, .primary {
-    background: #006a4e;
-    color: white;
-}
-
-.controls {
-    margin-top: 20px;
-}
-
-.zoom-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-    margin-bottom: 10px;
-}
-
-input[type="range"] {
-    width: 100%;
-    accent-color: #006a4e;
-}
-
-.secondary {
-    background: #edf3ef;
-    color: #006a4e;
-}
-
-.outline {
-    background: white;
-    color: #006a4e;
-    border: 1px solid #cbd9d0;
-}
-
-.controls button {
-    margin-top: 12px;
-}
-
-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.status {
-    text-align: center;
-    font-size: 13px;
-    min-height: 20px;
-    margin-top: 12px;
-}
-
-/* OPTIONAL FACEBOOK CONNECTION */
-
-.connection-panel {
-    margin-top: 18px;
-    padding: 16px;
-    border: 1px solid #e1e7e3;
-    border-radius: 14px;
-    background: #f8faf9;
-    text-align: center;
-}
-
-.connection-panel[hidden] {
-    display: none;
-}
-
-.success-icon {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: #e3f2e9;
-    color: #006a4e;
-    font-size: 19px;
-    font-weight: bold;
-}
-
-.connection-panel h3 {
-    font-size: 16px;
-    margin: 10px 0 5px;
-}
-
-.connection-panel p {
-    font-size: 12px;
-    margin: 5px 0 12px;
-}
-
-.connect-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    color: #1877f2;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    border: 1px solid #d6e3f6;
-    border-radius: 10px;
-    padding: 11px 16px;
-    background: white;
-}
-
-.connect-link:hover {
-    background: #edf4ff;
-}
-
-.dismiss-button {
-    min-height: 32px;
-    padding: 8px;
-    margin-top: 8px;
-    background: transparent;
-    color: #68756e;
-    font-size: 12px;
-    font-weight: 400;
-}
-
-/* IMAGE PREVIEW */
-
-#imagePreview {
-    display: none;
-    margin-top: 20px;
-    text-align: center;
-}
-
-#imagePreview img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 12px;
-    -webkit-touch-callout: default;
-}
-
-#imagePreview p {
-    font-size: 13px;
-}
-
-#closePreview {
-    margin-top: 12px;
-}
-
-footer {
-    text-align: center;
-    margin-top: 24px;
-    font-size: 12px;
-    color: #68756e;
-    line-height: 1.7;
-}
-
-@media (max-width: 480px) {
+@media (min-width: 700px) {
 
     main {
-        padding: 18px 12px;
+        min-height: 100vh;
     }
 
-    .editor {
-        padding: 16px;
-    }
-}
-
-@media (max-width: 360px) {
-
-    .frame-selector {
-        gap: 5px;
+    canvas {
+        width: 340px;
     }
 
-    button.frame-option {
-        padding: 5px;
-    }
-
-    .frame-name {
-        font-size: 10px;
-    }
 }
 
 </style>
@@ -390,550 +425,501 @@ footer {
 
 <main>
 
-<header>
-    <h1>Profile Picture Studio</h1>
-    <p>Choose your frame, upload and save your photo.</p>
-</header>
+    <!-- COMPACT APP HEADER -->
 
-<section class="editor">
+    <header>
 
-    <canvas
-        id="canvas"
-        width="1080"
-        height="1080"
-        aria-label="Profile picture preview">
-    </canvas>
+        <div>
 
-    <p class="hint">
-        Drag your photo to adjust its position.
-    </p>
+            <h1 id="title">Profile Studio</h1>
 
-    <!-- CREATOR CREDIT -->
+            <small id="subtitle">
+                Choose a frame and add your photo
+            </small>
 
-    <div class="creator">
+        </div>
 
-        <span>Created by</span>
+        <button id="info" aria-label="Information">
+            ⓘ
+        </button>
 
-        <a
-            href="https://www.facebook.com/aminurrahmankibriaa/"
-            target="_blank"
-            rel="noopener noreferrer">
+    </header>
 
-            Aminur Rahman Kibria
+    <div class="content">
 
-            <span
-                class="facebook-icon"
-                aria-hidden="true">f</span>
+        <!-- MAIN PREVIEW -->
 
-        </a>
+        <div class="preview">
+
+            <canvas
+                id="canvas"
+                width="1080"
+                height="1080"
+                aria-label="Profile picture preview">
+            </canvas>
+
+            <small id="hint" hidden>
+                Pinch to zoom · Drag to reposition
+            </small>
+
+            <div class="creator">
+
+                Created by
+
+                <a
+                    href="https://www.facebook.com/aminurrahmankibriaa/"
+                    target="_blank"
+                    rel="noopener noreferrer">
+
+                    Aminur Rahman Kibria
+
+                    <span class="fb">f</span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- FRAME SELECTION -->
+
+        <section class="group" id="frameGroup">
+
+            <div class="heading">
+
+                Choose frame
+
+                <small>3 designs</small>
+
+            </div>
+
+            <div class="frames" id="frames"></div>
+
+        </section>
+
+        <!-- EDITING MODE -->
+
+        <section class="group" id="editing" hidden>
+
+            <div class="zoom">
+
+                <span>−</span>
+
+                <input
+                    id="zoom"
+                    type="range"
+                    min="1"
+                    max="4"
+                    step=".01"
+                    value="1"
+                    aria-label="Zoom">
+
+                <span>+</span>
+
+                <output id="percent">100%</output>
+
+            </div>
+
+            <div class="tools">
+
+                <button id="toggleFrames">
+
+                    <b>▧</b>
+
+                    Frames
+
+                </button>
+
+                <button id="reset">
+
+                    <b>↺</b>
+
+                    Reset
+
+                </button>
+
+                <button id="replace">
+
+                    <b>＋</b>
+
+                    Replace
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <p class="status" id="status" role="status">
+            Loading frame…
+        </p>
+
+        <!-- OPTIONAL FACEBOOK INVITATION -->
+
+        <section
+            class="group connection"
+            id="connection"
+            hidden>
+
+            <strong>
+                Your profile picture is ready!
+            </strong>
+
+            <p id="completion"></p>
+
+            <p>
+                Enjoyed using this tool?
+                Connect with the creator.
+            </p>
+
+            <a
+                href="https://www.facebook.com/aminurrahmankibriaa/"
+                target="_blank"
+                rel="noopener noreferrer">
+
+                Connect on Facebook
+
+            </a>
+
+            <br>
+
+            <button id="dismiss">
+                Continue editing
+            </button>
+
+        </section>
 
     </div>
 
-    <!-- THREE FRAME SELECTION -->
+    <!-- STICKY PRIMARY ACTION -->
 
-    <div class="section-title">
-        Choose your frame
-    </div>
+    <div class="dock">
 
-    <div class="frame-selector">
-
-        <!-- FRAME 1 -->
-
-        <button
-            type="button"
-            class="frame-option selected"
-            data-frame="0"
-            aria-pressed="true">
-
-            <span class="checkmark">✓</span>
-
-            <img
-                src="./frame.png"
-                alt="Victory 2.0">
-
-            <span class="frame-name">
-                Victory 2.0
-            </span>
-
+        <button class="primary" id="primary">
+            Choose photo
         </button>
 
-        <!-- FRAME 2 -->
-
-        <button
-            type="button"
-            class="frame-option"
-            data-frame="1"
-            aria-pressed="false">
-
-            <span class="checkmark">✓</span>
-
-            <img
-                src="./frame2.png"
-                alt="শেখের বেটি আসবে">
-
-            <span class="frame-name" lang="bn">
-                শেখের বেটি আসবে
-            </span>
-
-        </button>
-
-        <!-- FRAME 3 -->
-
-        <button
-            type="button"
-            class="frame-option"
-            data-frame="2"
-            aria-pressed="false">
-
-            <span class="checkmark">✓</span>
-
-            <img
-                src="./frame3.png"
-                alt="দাবায়া রাখতে পারবা?">
-
-            <span class="frame-name" lang="bn">
-                দাবায়া রাখতে পারবা?
-            </span>
-
-        </button>
+        <div class="privacy" id="privacy">
+            Private · Free · No login required
+        </div>
 
     </div>
-
-    <!-- PHOTO UPLOAD -->
-
-    <label class="upload" for="photo">
-        Upload your photo
-    </label>
 
     <input
         id="photo"
         type="file"
         accept="image/*">
 
-    <!-- PHOTO CONTROLS -->
+</main>
 
-    <div class="controls">
+<!-- SAVE OPTIONS BOTTOM SHEET -->
 
-        <div class="zoom-label">
+<dialog class="sheet" id="saveSheet">
 
-            <label for="zoom">
-                Adjust zoom
-            </label>
+    <div class="handle"></div>
 
-            <span id="zoomValue">
-                100%
+    <h2>Save your photo</h2>
+
+    <small>
+        High-quality JPEG · 1080 × 1080
+    </small>
+
+    <div class="options">
+
+        <button id="share">
+
+            <i>↑</i>
+
+            <span>
+
+                <strong>
+                    Save to Photos / Share
+                </strong>
+
+                <small>
+                    Use your device's sharing menu
+                </small>
+
             </span>
 
-        </div>
-
-        <input
-            id="zoom"
-            type="range"
-            min="1"
-            max="4"
-            step="0.01"
-            value="1"
-            disabled>
-
-        <button
-            class="secondary"
-            id="reset"
-            disabled>
-            Reset position
         </button>
 
-        <button
-            class="primary"
-            id="share"
-            disabled>
-            Save to Photos / Share
+        <button id="download">
+
+            <i>↓</i>
+
+            <span>
+
+                <strong>
+                    Download JPEG
+                </strong>
+
+                <small>
+                    Save as an image file
+                </small>
+
+            </span>
+
         </button>
 
-        <button
-            class="secondary"
-            id="save"
-            disabled>
-            Download JPEG
-        </button>
+        <button id="open">
 
-        <button
-            class="outline"
-            id="openImage"
-            disabled>
-            Open Image
+            <i>▧</i>
+
+            <span>
+
+                <strong>
+                    Open image
+                </strong>
+
+                <small>
+                    Press and hold to save
+                </small>
+
+            </span>
+
         </button>
 
     </div>
 
-    <div
-        class="status"
-        id="status"
-        role="status">
-        Loading frame...
-    </div>
+    <button class="cancel" data-close="saveSheet">
+        Cancel
+    </button>
 
-    <!-- OPTIONAL FACEBOOK CONNECTION -->
+</dialog>
 
-    <section
-        class="connection-panel"
-        id="connectionPanel"
-        hidden>
+<!-- IMAGE PREVIEW BOTTOM SHEET -->
 
-        <span
-            class="success-icon"
-            aria-hidden="true">✓</span>
+<dialog class="sheet" id="imageSheet">
 
-        <h3>Your profile picture is ready!</h3>
+    <div class="handle"></div>
 
-        <p id="completionMessage">
-            Your download has been requested.
-        </p>
+    <h2>Your photo</h2>
 
-        <p>
-            Enjoyed using this tool?
-            Feel free to connect with the creator.
-        </p>
+    <small>
+        Press and hold the image to save.
+        On desktop, right-click.
+    </small>
 
-        <a
-            class="connect-link"
-            href="https://www.facebook.com/aminurrahmankibriaa/"
-            target="_blank"
-            rel="noopener noreferrer">
+    <img
+        class="result"
+        id="result"
+        alt="Generated profile picture">
 
-            <span
-                class="facebook-icon"
-                aria-hidden="true">f</span>
+    <button class="cancel" data-close="imageSheet">
+        Done
+    </button>
 
-            Connect on Facebook
+</dialog>
 
-        </a>
+<!-- INFORMATION BOTTOM SHEET -->
 
-        <button
-            class="dismiss-button"
-            id="dismissConnection">
-            Continue editing
-        </button>
+<dialog class="sheet" id="infoSheet">
 
-    </section>
+    <div class="handle"></div>
 
-    <!-- MANUAL IMAGE SAVING -->
+    <h2>About Profile Studio</h2>
 
-    <section id="imagePreview">
+    <p>
+        Choose a frame, add your photo, adjust and save.
+        Your photo is processed locally on your device.
+        No login required.
+    </p>
 
-        <p>
-            Press and hold the image below,
-            then choose Save Image or Save to Photos.
-            On desktop, right-click to save.
-        </p>
+    <p>
+        Gallery saving depends on your browser and device.
+        Facebook connection is optional.
+    </p>
 
-        <img
-            id="resultImage"
-            alt="Your generated profile picture">
+    <button class="cancel" data-close="infoSheet">
+        Done
+    </button>
 
-        <button
-            class="secondary"
-            id="closePreview">
-            Close Preview
-        </button>
-
-    </section>
-
-</section>
-
-<footer>
-    High-quality JPEG · 1080 × 1080
-    <br>
-    Your photos are processed locally on your device.
-    <br>
-    No registration or login required.
-</footer>
-
-</main>
+</dialog>
 
 <script>
 
-const SIZE = 1080;
+const $ = id => document.getElementById(id);
 
-// ALL THREE FRAMES
+const S = 1080;
+
+const c = $('canvas');
+
+const ctx = c.getContext('2d');
+
+
+// ALL THREE APPROVED FRAMES
 
 const frames = [
 
-    {
-        src: './frame.png',
-        name: 'Victory 2.0',
-        filename:
-            'Sheikh_Hasina-Victory2.0_by_ARKibria.jpg'
-    },
+    [
+        'frame.png',
+        'Victory 2.0',
+        'Sheikh_Hasina-Victory2.0_by_ARKibria.jpg'
+    ],
 
-    {
-        src: './frame2.png',
-        name: 'শেখের বেটি আসবে',
-        filename:
-            'Shekher_Beti_Asbe_by_ARKibria.jpg'
-    },
+    [
+        'frame2.png',
+        'শেখের বেটি আসবে',
+        'Shekher_Beti_Asbe_by_ARKibria.jpg'
+    ],
 
-    {
-        src: './frame3.png',
-        name: 'দাবায়া রাখতে পারবা?',
-        filename:
-            'Dabaya_Rakhte_Parbana_by_ARKibria.jpg'
-    }
+    [
+        'frame3.png',
+        'দাবায়া রাখতে পারবা?',
+        'Dabaya_Rakhte_Parbana_by_ARKibria.jpg'
+    ]
 
 ];
 
-let selectedFrame = 0;
-
-const frameButtons =
-    document.querySelectorAll('.frame-option');
-
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-
-const photoInput = document.getElementById('photo');
-const zoom = document.getElementById('zoom');
-const zoomValue = document.getElementById('zoomValue');
-
-const reset = document.getElementById('reset');
-const save = document.getElementById('save');
-const share = document.getElementById('share');
-const openImage = document.getElementById('openImage');
-
-const status = document.getElementById('status');
-
-const imagePreview =
-    document.getElementById('imagePreview');
-
-const resultImage =
-    document.getElementById('resultImage');
-
-const closePreview =
-    document.getElementById('closePreview');
-
-const connectionPanel =
-    document.getElementById('connectionPanel');
-
-const completionMessage =
-    document.getElementById('completionMessage');
-
-const dismissConnection =
-    document.getElementById('dismissConnection');
-
-let photo = null;
+let selected = 0;
 let frame = null;
-let frameReady = false;
+let photo = null;
 
-let offsetX = 0;
-let offsetY = 0;
+let x = 0;
+let y = 0;
+let z = 1;
 
-let dragging = false;
-let activePointer = null;
-
-let lastX = 0;
-let lastY = 0;
-
-let previewURL = null;
-let preparedFile = null;
-let preparing = null;
-
-let revision = 0;
-let frameRequest = 0;
+let request = 0;
 let photoRequest = 0;
+let revision = 0;
 
-let connectionDismissed = false;
+let file = null;
+let timer;
+let previewURL;
 
-const frameCache = new Map();
+let dismissed = false;
 
-function getFilename() {
+const cache = new Map();
 
-    return frames[selectedFrame].filename;
-}
-
-function updateControls() {
-
-    const ready = Boolean(photo && frameReady);
-
-    zoom.disabled = !photo;
-    reset.disabled = !photo;
-
-    save.disabled = !ready;
-    openImage.disabled = !ready;
-
-    share.disabled =
-        !ready || !preparedFile;
-}
+const points = new Map();
 
 
-// OPTIONAL FACEBOOK INVITATION
+// GENERATE FRAME SELECTOR
 
-function showConnectionPanel(message) {
+frames.forEach(([src, name], i) => {
 
-    if (connectionDismissed) return;
+    const b = document.createElement('button');
 
-    completionMessage.textContent = message;
+    b.className = 'frame';
 
-    connectionPanel.hidden = false;
-}
+    b.setAttribute('aria-pressed', 'false');
 
-function hideConnectionPanel() {
+    const img = new Image();
 
-    connectionPanel.hidden = true;
-}
+    img.src = src;
+    img.alt = '';
 
-dismissConnection.addEventListener('click', function() {
+    const label = document.createElement('span');
 
-    connectionDismissed = true;
+    label.textContent = name;
 
-    hideConnectionPanel();
+    b.append(img, label);
+
+    b.onclick = () => select(i);
+
+    $('frames').append(b);
+
 });
 
 
-// LOAD AND SWITCH FRAMES
+// LOAD FRAME
 
-function loadFrame(index) {
+function load(src) {
 
-    if (frameCache.has(index)) {
+    if (!cache.has(src)) {
 
-        return frameCache.get(index);
+        const p = new Promise((resolve, reject) => {
+
+            const im = new Image();
+
+            im.onload = () => resolve(im);
+
+            im.onerror = reject;
+
+            im.src = src;
+
+        });
+
+        cache.set(src, p);
+
+        p.catch(() => cache.delete(src));
+
     }
 
-    const promise = new Promise((resolve, reject) => {
+    return cache.get(src);
 
-        const image = new Image();
-
-        image.onload = () => resolve(image);
-
-        image.onerror = () => {
-
-            reject(
-                new Error('Frame could not load')
-            );
-        };
-
-        image.src = frames[index].src;
-    });
-
-    frameCache.set(index, promise);
-
-    promise.catch(() => {
-
-        frameCache.delete(index);
-    });
-
-    return promise;
 }
 
-async function selectFrame(index) {
 
-    if (!frames[index]) return;
+// SWITCH FRAME
 
-    const request = ++frameRequest;
+async function select(i) {
 
-    selectedFrame = index;
+    const r = ++request;
 
-    frameReady = false;
+    selected = i;
+
     frame = null;
 
-    frameButtons.forEach(button => {
+    [...$('frames').children].forEach((b, j) => {
 
-        const active =
-            Number(button.dataset.frame) === index;
-
-        button.classList.toggle(
-            'selected',
-            active
-        );
-
-        button.setAttribute(
+        b.setAttribute(
             'aria-pressed',
-            String(active)
+            String(i === j)
         );
+
     });
 
-    status.textContent = 'Loading frame...';
+    $('status').textContent = 'Loading frame…';
 
-    refreshImage();
+    refresh();
 
     try {
 
-        const image = await loadFrame(index);
+        const im = await load(frames[i][0]);
 
-        if (request !== frameRequest) return;
+        if (r !== request) return;
 
-        frame = image;
-        frameReady = true;
+        frame = im;
 
-        status.textContent = photo
-            ? 'Your photo is ready.'
-            : 'Upload your photo to get started.';
+        $('status').textContent = photo
+            ? ''
+            : 'Choose your photo to begin.';
 
-        refreshImage();
+        refresh();
 
-    } catch (error) {
+    } catch (e) {
 
-        if (request !== frameRequest) return;
+        if (r === request) {
 
-        frameReady = false;
+            $('status').textContent =
+                'Frame unavailable. Tap it to retry.';
 
-        status.textContent =
-            'Frame could not load. Tap the frame to retry.';
+        }
 
-        updateControls();
     }
+
 }
 
-frameButtons.forEach(button => {
 
-    button.addEventListener('click', function() {
+// PHOTO DIMENSIONS
 
-        selectFrame(
-            Number(button.dataset.frame)
-        );
-    });
-});
-
-
-// PHOTO POSITION AND ZOOM
-
-function getDimensions() {
-
-    if (!photo) return null;
+function dims() {
 
     const scale = Math.max(
-        SIZE / photo.width,
-        SIZE / photo.height
-    ) * Number(zoom.value);
+        S / photo.naturalWidth,
+        S / photo.naturalHeight
+    ) * z;
 
-    return {
-        width: photo.width * scale,
-        height: photo.height * scale
-    };
-}
+    return [
 
-function clampPosition() {
+        photo.naturalWidth * scale,
 
-    const dimensions = getDimensions();
+        photo.naturalHeight * scale
 
-    if (!dimensions) return;
+    ];
 
-    const maxX = Math.max(
-        0,
-        (dimensions.width - SIZE) / 2
-    );
-
-    const maxY = Math.max(
-        0,
-        (dimensions.height - SIZE) / 2
-    );
-
-    offsetX = Math.max(
-        -maxX,
-        Math.min(maxX, offsetX)
-    );
-
-    offsetY = Math.max(
-        -maxY,
-        Math.min(maxY, offsetY)
-    );
 }
 
 
@@ -941,43 +927,50 @@ function clampPosition() {
 
 function draw() {
 
-    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.fillStyle = '#fff';
 
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.fillRect(0, 0, S, S);
 
     ctx.save();
 
     ctx.beginPath();
 
-    ctx.arc(
-        SIZE / 2,
-        SIZE / 2,
-        SIZE / 2,
-        0,
-        Math.PI * 2
-    );
+    ctx.arc(540, 540, 540, 0, Math.PI * 2);
 
     ctx.clip();
 
     ctx.fillStyle = '#e9eeeb';
-    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    ctx.fillRect(0, 0, S, S);
 
     if (photo) {
 
-        clampPosition();
+        const [w, h] = dims();
 
-        const dimensions = getDimensions();
+        x = Math.max(
+            (S - w) / 2,
+            Math.min((w - S) / 2, x)
+        );
 
-        ctx.imageSmoothingEnabled = true;
+        y = Math.max(
+            (S - h) / 2,
+            Math.min((h - S) / 2, y)
+        );
+
         ctx.imageSmoothingQuality = 'high';
 
         ctx.drawImage(
+
             photo,
-            (SIZE - dimensions.width) / 2 + offsetX,
-            (SIZE - dimensions.height) / 2 + offsetY,
-            dimensions.width,
-            dimensions.height
+
+            (S - w) / 2 + x,
+
+            (S - h) / 2 + y,
+
+            w,
+
+            h
+
         );
 
     } else {
@@ -985,7 +978,9 @@ function draw() {
         ctx.fillStyle = '#b5c2ba';
 
         ctx.beginPath();
+
         ctx.arc(540, 380, 115, 0, Math.PI * 2);
+
         ctx.fill();
 
         ctx.beginPath();
@@ -996,390 +991,528 @@ function draw() {
         );
 
         ctx.fill();
+
     }
 
-    if (frameReady && frame) {
+    if (frame) {
 
-        ctx.drawImage(
-            frame,
-            0, 0,
-            SIZE, SIZE
-        );
+        ctx.drawImage(frame, 0, 0, S, S);
+
     }
 
     ctx.restore();
+
 }
 
 
-// GENERATE HIGH QUALITY JPEG
+// DYNAMIC APP INTERFACE
 
-function generateJPEG() {
+function controls() {
 
-    return new Promise((resolve, reject) => {
+    $('primary').textContent = photo
+        ? 'Save photo'
+        : 'Choose photo';
 
-        canvas.toBlob(blob => {
+    $('primary').disabled =
+        !!photo && (!frame || !file);
+
+    $('editing').hidden = !photo;
+
+    $('hint').hidden = !photo;
+
+    $('title').textContent = photo
+        ? 'Edit photo'
+        : 'Profile Studio';
+
+    $('subtitle').textContent = photo
+        ? 'Make it yours'
+        : 'Choose a frame and add your photo';
+
+    $('privacy').textContent = photo
+        ? '1080 × 1080 · High quality'
+        : 'Private · Free · No login required';
+
+    $('zoom').value = z;
+
+    $('percent').textContent =
+        Math.round(z * 100) + '%';
+
+}
+
+
+// PREPARE HIGH QUALITY JPEG
+
+function refresh() {
+
+    draw();
+
+    const r = ++revision;
+
+    file = null;
+
+    clearTimeout(timer);
+
+    $('connection').hidden = true;
+
+    controls();
+
+    if (!photo || !frame) return;
+
+    timer = setTimeout(() => {
+
+        c.toBlob(blob => {
+
+            if (r !== revision) return;
 
             if (!blob) {
 
-                reject(
-                    new Error('Image generation failed')
-                );
+                $('status').textContent =
+                    'Unable to prepare image. Try adjusting the photo.';
 
                 return;
+
             }
 
-            resolve(blob);
+            file = new File(
 
-        }, 'image/jpeg', 0.98);
-    });
+                [blob],
+
+                frames[selected][2],
+
+                { type: 'image/jpeg' }
+
+            );
+
+            controls();
+
+        }, 'image/jpeg', .98);
+
+    }, 100);
+
 }
 
-function hidePreview() {
 
-    imagePreview.style.display = 'none';
+// UPLOAD AND REPLACE PHOTO
 
-    resultImage.removeAttribute('src');
+$('photo').onchange = e => {
+
+    const f = e.target.files[0];
+
+    e.target.value = '';
+
+    if (!f) return;
+
+    const r = ++photoRequest;
+
+    const url = URL.createObjectURL(f);
+
+    const im = new Image();
+
+    im.onload = () => {
+
+        URL.revokeObjectURL(url);
+
+        if (r !== photoRequest) return;
+
+        photo = im;
+
+        x = y = 0;
+
+        z = 1;
+
+        $('frameGroup').hidden = true;
+
+        $('status').textContent = '';
+
+        refresh();
+
+        window.scrollTo({
+
+            top: 0,
+
+            behavior: 'smooth'
+
+        });
+
+    };
+
+    im.onerror = () => {
+
+        URL.revokeObjectURL(url);
+
+        if (r === photoRequest) {
+
+            $('status').textContent =
+                'Cannot open photo. Try JPEG or PNG.';
+
+        }
+
+    };
+
+    im.src = url;
+
+};
+
+
+// PRIMARY ACTION
+
+$('primary').onclick = () => {
+
+    if (!photo) {
+
+        $('photo').click();
+
+    } else if (file) {
+
+        $('saveSheet').showModal();
+
+    }
+
+};
+
+
+// EDITING TOOLBAR
+
+$('replace').onclick = () => {
+
+    $('photo').click();
+
+};
+
+$('toggleFrames').onclick = () => {
+
+    $('frameGroup').hidden =
+        !$('frameGroup').hidden;
+
+};
+
+$('reset').onclick = () => {
+
+    x = y = 0;
+
+    z = 1;
+
+    refresh();
+
+};
+
+$('zoom').oninput = e => {
+
+    z = +e.target.value;
+
+    refresh();
+
+};
+
+
+// PINCH TO ZOOM AND DRAG
+
+function metrics() {
+
+    const p = [...points.values()];
+
+    if (p.length === 1) {
+
+        return {
+
+            x: p[0].x,
+
+            y: p[0].y,
+
+            d: 0
+
+        };
+
+    }
+
+    return {
+
+        x: (p[0].x + p[1].x) / 2,
+
+        y: (p[0].y + p[1].y) / 2,
+
+        d: Math.hypot(
+
+            p[0].x - p[1].x,
+
+            p[0].y - p[1].y
+
+        )
+
+    };
+
+}
+
+
+c.onpointerdown = e => {
+
+    if (!photo || points.size >= 2) return;
+
+    points.set(e.pointerId, {
+
+        x: e.clientX,
+
+        y: e.clientY
+
+    });
+
+    c.setPointerCapture(e.pointerId);
+
+};
+
+
+c.onpointermove = e => {
+
+    if (!points.has(e.pointerId)) return;
+
+    const a = metrics();
+
+    points.set(e.pointerId, {
+
+        x: e.clientX,
+
+        y: e.clientY
+
+    });
+
+    const b = metrics();
+
+    const r = c.getBoundingClientRect();
+
+    const k = S / r.width;
+
+    const old = z;
+
+    if (a.d > 0 && b.d > 0) {
+
+        z = Math.max(
+
+            1,
+
+            Math.min(4, z * b.d / a.d)
+
+        );
+
+    }
+
+    const ax = (a.x - r.left) * k - S / 2;
+
+    const ay = (a.y - r.top) * k - S / 2;
+
+    x = ax + (x - ax) * z / old
+        + (b.x - a.x) * k;
+
+    y = ay + (y - ay) * z / old
+        + (b.y - a.y) * k;
+
+    refresh();
+
+};
+
+
+for (const ev of [
+
+    'pointerup',
+
+    'pointercancel',
+
+    'lostpointercapture'
+
+]) {
+
+    c.addEventListener(ev, e => {
+
+        points.delete(e.pointerId);
+
+    });
+
+}
+
+
+// OPTIONAL FACEBOOK INVITATION
+
+function invite(msg) {
+
+    if (dismissed) return;
+
+    $('completion').textContent = msg;
+
+    $('connection').hidden = false;
+
+}
+
+
+$('dismiss').onclick = () => {
+
+    dismissed = true;
+
+    $('connection').hidden = true;
+
+};
+
+
+// OPEN GENERATED IMAGE
+
+function openImage(f) {
+
+    if (previewURL) {
+
+        URL.revokeObjectURL(previewURL);
+
+    }
+
+    previewURL = URL.createObjectURL(f);
+
+    $('result').src = previewURL;
+
+    $('saveSheet').close();
+
+    $('imageSheet').showModal();
+
+}
+
+
+// NATIVE SHARE / SAVE TO PHOTOS
+
+$('share').onclick = async () => {
+
+    const f = file;
+
+    if (!f) return;
+
+    try {
+
+        if (
+
+            navigator.share &&
+
+            navigator.canShare &&
+
+            navigator.canShare({
+
+                files: [f]
+
+            })
+
+        ) {
+
+            await navigator.share({
+
+                files: [f]
+
+            });
+
+            $('saveSheet').close();
+
+            invite('Sharing request completed.');
+
+        } else {
+
+            openImage(f);
+
+        }
+
+    } catch (e) {
+
+        if (e.name !== 'AbortError') {
+
+            openImage(f);
+
+        }
+
+    }
+
+};
+
+
+// DOWNLOAD JPEG
+
+$('download').onclick = () => {
+
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+
+    const a = document.createElement('a');
+
+    a.href = url;
+
+    a.download = file.name;
+
+    document.body.append(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 30000);
+
+    $('saveSheet').close();
+
+    invite('Your download has been requested.');
+
+};
+
+
+// MANUAL IMAGE SAVING
+
+$('open').onclick = () => {
+
+    if (file) {
+
+        openImage(file);
+
+    }
+
+};
+
+
+$('imageSheet').addEventListener('close', () => {
 
     if (previewURL) {
 
         URL.revokeObjectURL(previewURL);
 
         previewURL = null;
+
     }
-}
 
-function prepareImage() {
+    $('result').removeAttribute('src');
 
-    revision++;
+    invite('Your image is ready to save.');
 
-    const currentRevision = revision;
-
-    preparedFile = null;
-
-    clearTimeout(preparing);
-
-    hidePreview();
-    hideConnectionPanel();
-    updateControls();
-
-    if (!photo || !frameReady) return;
-
-    preparing = setTimeout(async () => {
-
-        try {
-
-            const filename = getFilename();
-
-            const blob = await generateJPEG();
-
-            if (currentRevision !== revision) return;
-
-            preparedFile = new File(
-                [blob],
-                filename,
-                { type: 'image/jpeg' }
-            );
-
-            updateControls();
-
-        } catch (error) {
-
-            if (currentRevision !== revision) return;
-
-            status.textContent =
-                'Unable to prepare sharing. Try Download JPEG.';
-        }
-
-    }, 180);
-}
-
-function refreshImage() {
-
-    draw();
-    prepareImage();
-}
+});
 
 
-// UPLOAD PHOTO
+// INFORMATION SHEET
 
-photoInput.addEventListener('change', function(event) {
+$('info').onclick = () => {
 
-    const file = event.target.files[0];
+    $('infoSheet').showModal();
 
-    if (!file) return;
+};
 
-    const request = ++photoRequest;
 
-    const url = URL.createObjectURL(file);
+// CLOSE BOTTOM SHEETS
 
-    const image = new Image();
+document.querySelectorAll('[data-close]').forEach(b => {
 
-    status.textContent = 'Opening photo...';
+    b.onclick = () => {
 
-    image.onload = function() {
+        $(b.dataset.close).close();
 
-        URL.revokeObjectURL(url);
-
-        if (request !== photoRequest) return;
-
-        photo = image;
-
-        offsetX = 0;
-        offsetY = 0;
-
-        zoom.value = 1;
-
-        zoomValue.textContent = '100%';
-
-        status.textContent = frameReady
-            ? 'Your photo is ready.'
-            : 'Waiting for frame...';
-
-        refreshImage();
     };
 
-    image.onerror = function() {
-
-        URL.revokeObjectURL(url);
-
-        if (request !== photoRequest) return;
-
-        status.textContent =
-            'Unable to open photo. Try JPG or PNG.';
-    };
-
-    image.src = url;
-
-    photoInput.value = '';
 });
 
 
-// ZOOM
+// INITIALIZE PROFILE STUDIO
 
-zoom.addEventListener('input', function() {
-
-    zoomValue.textContent =
-        Math.round(Number(zoom.value) * 100) + '%';
-
-    refreshImage();
-});
-
-
-// DRAG PHOTO
-
-canvas.addEventListener('pointerdown', function(event) {
-
-    if (!photo || dragging) return;
-
-    dragging = true;
-
-    activePointer = event.pointerId;
-
-    lastX = event.clientX;
-    lastY = event.clientY;
-
-    canvas.setPointerCapture(event.pointerId);
-});
-
-canvas.addEventListener('pointermove', function(event) {
-
-    if (
-        !dragging ||
-        !photo ||
-        event.pointerId !== activePointer
-    ) return;
-
-    const ratio = SIZE / canvas.clientWidth;
-
-    offsetX +=
-        (event.clientX - lastX) * ratio;
-
-    offsetY +=
-        (event.clientY - lastY) * ratio;
-
-    lastX = event.clientX;
-    lastY = event.clientY;
-
-    refreshImage();
-});
-
-function stopDragging(event) {
-
-    if (event.pointerId !== activePointer) return;
-
-    dragging = false;
-    activePointer = null;
-}
-
-canvas.addEventListener('pointerup', stopDragging);
-canvas.addEventListener('pointercancel', stopDragging);
-canvas.addEventListener('lostpointercapture', stopDragging);
-
-
-// RESET POSITION
-
-reset.addEventListener('click', function() {
-
-    offsetX = 0;
-    offsetY = 0;
-
-    zoom.value = 1;
-
-    zoomValue.textContent = '100%';
-
-    refreshImage();
-});
-
-
-// OPTION 1: SAVE TO PHOTOS / SHARE
-
-share.addEventListener('click', async function() {
-
-    if (!photo || !frameReady || !preparedFile) return;
-
-    try {
-
-        if (
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare({
-                files: [preparedFile]
-            })
-        ) {
-
-            await navigator.share({
-                files: [preparedFile]
-            });
-
-            status.textContent =
-                'Sharing menu completed.';
-
-            showConnectionPanel(
-                'Your sharing request has been completed.'
-            );
-
-        } else {
-
-            await showImagePreview();
-
-            status.textContent =
-                'Press and hold the image to save it.';
-        }
-
-    } catch (error) {
-
-        if (error.name === 'AbortError') return;
-
-        status.textContent =
-            'Sharing unavailable. Use Open Image or Download JPEG.';
-    }
-});
-
-
-// OPTION 2: DOWNLOAD JPEG
-
-save.addEventListener('click', async function() {
-
-    if (!photo || !frameReady) return;
-
-    try {
-
-        draw();
-
-        const filename = getFilename();
-
-        const blob = preparedFile || await generateJPEG();
-
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-
-        link.href = url;
-        link.download = filename;
-
-        document.body.appendChild(link);
-
-        link.click();
-        link.remove();
-
-        status.textContent =
-            'JPEG download requested.';
-
-        showConnectionPanel(
-            'Your download has been requested.'
-        );
-
-        setTimeout(function() {
-
-            URL.revokeObjectURL(url);
-
-        }, 30000);
-
-    } catch (error) {
-
-        status.textContent =
-            'Download failed. Please try Open Image.';
-    }
-});
-
-
-// OPTION 3: OPEN IMAGE
-
-async function showImagePreview() {
-
-    if (!photo || !frameReady) return;
-
-    draw();
-
-    const currentRevision = revision;
-
-    const blob = preparedFile || await generateJPEG();
-
-    if (currentRevision !== revision) return;
-
-    hidePreview();
-
-    previewURL = URL.createObjectURL(blob);
-
-    resultImage.src = previewURL;
-
-    imagePreview.style.display = 'block';
-
-    imagePreview.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
-}
-
-openImage.addEventListener('click', async function() {
-
-    try {
-
-        await showImagePreview();
-
-        status.textContent =
-            'Press and hold or right-click the image to save.';
-
-    } catch (error) {
-
-        status.textContent =
-            'Unable to open image. Try Download JPEG.';
-    }
-});
-
-closePreview.addEventListener(
-    'click',
-    hidePreview
-);
-
-
-// INITIALIZE WEBSITE
-
-draw();
-
-updateControls();
-
-selectFrame(0);
+select(0);
 
 </script>
 
