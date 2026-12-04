@@ -111,7 +111,7 @@ canvas:active {
     font-weight: bold;
 }
 
-/* FRAME SELECTOR */
+/* THREE FRAME SELECTOR */
 
 .section-title {
     font-size: 14px;
@@ -121,13 +121,14 @@ canvas:active {
 
 .frame-selector {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     margin-bottom: 20px;
 }
 
 .frame-option {
     position: relative;
+    min-width: 0;
     background: #f7f9f8;
     text-align: center;
     transition: border-color 0.15s, background 0.15s;
@@ -148,25 +149,27 @@ canvas:active {
 
 .frame-name {
     display: block;
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 650;
     line-height: 1.5;
-    margin-top: 10px;
+    margin-top: 8px;
+    min-height: 34px;
     color: #172b22;
+    overflow-wrap: anywhere;
 }
 
 .checkmark {
     display: none;
     position: absolute;
-    right: 7px;
-    top: 7px;
-    width: 22px;
-    height: 22px;
-    line-height: 22px;
+    right: 4px;
+    top: 4px;
+    width: 19px;
+    height: 19px;
+    line-height: 19px;
     border-radius: 50%;
     background: #006a4e;
     color: white;
-    font-size: 13px;
+    font-size: 11px;
 }
 
 .frame-option.selected .checkmark {
@@ -199,8 +202,8 @@ button, .upload {
 
 button.frame-option {
     border: 2px solid #e1e7e3;
-    border-radius: 16px;
-    padding: 10px;
+    border-radius: 13px;
+    padding: 7px;
 }
 
 button.frame-option.selected {
@@ -365,6 +368,21 @@ footer {
     }
 }
 
+@media (max-width: 360px) {
+
+    .frame-selector {
+        gap: 5px;
+    }
+
+    button.frame-option {
+        padding: 5px;
+    }
+
+    .frame-name {
+        font-size: 10px;
+    }
+}
+
 </style>
 </head>
 
@@ -390,7 +408,7 @@ footer {
         Drag your photo to adjust its position.
     </p>
 
-    <!-- SUBTLE CREATOR CREDIT -->
+    <!-- CREATOR CREDIT -->
 
     <div class="creator">
 
@@ -411,13 +429,15 @@ footer {
 
     </div>
 
-    <!-- FRAME SELECTION -->
+    <!-- THREE FRAME SELECTION -->
 
     <div class="section-title">
         Choose your frame
     </div>
 
     <div class="frame-selector">
+
+        <!-- FRAME 1 -->
 
         <button
             type="button"
@@ -429,13 +449,15 @@ footer {
 
             <img
                 src="./frame.png"
-                alt="Victory 2.0 frame">
+                alt="Victory 2.0">
 
             <span class="frame-name">
                 Victory 2.0
             </span>
 
         </button>
+
+        <!-- FRAME 2 -->
 
         <button
             type="button"
@@ -447,10 +469,30 @@ footer {
 
             <img
                 src="./frame2.png"
-                alt="Bengali victory frame">
+                alt="শেখের বেটি আসবে">
 
             <span class="frame-name" lang="bn">
                 শেখের বেটি আসবে
+            </span>
+
+        </button>
+
+        <!-- FRAME 3 -->
+
+        <button
+            type="button"
+            class="frame-option"
+            data-frame="2"
+            aria-pressed="false">
+
+            <span class="checkmark">✓</span>
+
+            <img
+                src="./frame3.png"
+                alt="দাবায়া রাখতে পারবা?">
+
+            <span class="frame-name" lang="bn">
+                দাবায়া রাখতে পারবা?
             </span>
 
         </button>
@@ -530,7 +572,7 @@ footer {
         Loading frame...
     </div>
 
-    <!-- OPTIONAL POST-DOWNLOAD CONNECTION -->
+    <!-- OPTIONAL FACEBOOK CONNECTION -->
 
     <section
         class="connection-panel"
@@ -569,9 +611,7 @@ footer {
         <button
             class="dismiss-button"
             id="dismissConnection">
-
             Continue editing
-
         </button>
 
     </section>
@@ -614,7 +654,7 @@ footer {
 
 const SIZE = 1080;
 
-// FRAME CONFIGURATION
+// ALL THREE FRAMES
 
 const frames = [
 
@@ -630,6 +670,13 @@ const frames = [
         name: 'শেখের বেটি আসবে',
         filename:
             'Shekher_Beti_Asbe_by_ARKibria.jpg'
+    },
+
+    {
+        src: './frame3.png',
+        name: 'দাবায়া রাখতে পারবা?',
+        filename:
+            'Dabaya_Rakhte_Parbana_by_ARKibria.jpg'
     }
 
 ];
@@ -964,7 +1011,7 @@ function draw() {
 }
 
 
-// GENERATE JPEG
+// GENERATE HIGH QUALITY JPEG
 
 function generateJPEG() {
 
@@ -1320,7 +1367,10 @@ openImage.addEventListener('click', async function() {
     }
 });
 
-closePreview.addEventListener('click', hidePreview);
+closePreview.addEventListener(
+    'click',
+    hidePreview
+);
 
 
 // INITIALIZE WEBSITE
